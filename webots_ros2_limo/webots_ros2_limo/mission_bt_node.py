@@ -20,8 +20,8 @@ Root [ReactiveSequence]
      └── [A] ExplorePatrolNode             # 3순위: /explore_patrol Action (없으면 Nav2 내장 프론티어/순찰 폴백)
 
 호환 대상:
-- 실기체: navigation_action_server + gas_tracker_action_server + scd30_* + limo_gauge_demo_2.py (+ auto_scan_node.py)
-- 1인 리허설: mock_team_tester_2.py + limo_gauge_demo_2.py
+- 실기체: navigation_action_server + gas_tracker_action_server + scd30_* + limo_gauge_demo.py (+ auto_scan_node.py)
+- 1인 리허설: mock_team_tester.py + limo_gauge_demo.py
 """
 from enum import Enum
 import json
@@ -687,7 +687,7 @@ class MoveToGaugePoseNode(BTNode):
 
 
 class InspectGaugeNode(BTNode):
-    """/patrol/inspect_zone 발행 후 limo_gauge_demo_2.py의 /gauge/inspect_done 응답 대기."""
+    """/patrol/inspect_zone 발행 후 limo_gauge_demo.py의 /gauge/inspect_done 응답 대기."""
 
     def __init__(self, ctx):
         super().__init__('InspectGaugeNode')
@@ -744,7 +744,7 @@ class InspectGaugeNode(BTNode):
 # 5. 3순위: 자율 탐색 · 순찰 (/explore_patrol 우선, 없으면 Nav2 프론티어/순찰 폴백)
 # ======================================================================
 class ExplorePatrolNode(BTNode):
-    """실기체는 /explore_patrol Action, 1인 리허설(mock_team_tester_2)은 Nav2 프론티어/순찰 폴백."""
+    """실기체는 /explore_patrol Action, 1인 리허설(mock_team_tester)은 Nav2 프론티어/순찰 폴백."""
 
     def __init__(self, ctx):
         super().__init__('ExplorePatrolNode')
@@ -820,7 +820,7 @@ class ExplorePatrolNode(BTNode):
         self.goal_handle = None
         self.state = 'IDLE'
 
-    # --- Nav2 / mock_team_tester_2.py 폴백 프론티어·순찰 ---
+    # --- Nav2 / mock_team_tester.py 폴백 프론티어·순찰 ---
     def _tick_nav2_fallback(self) -> Status:
         self.ctx.set_mission_state(self.nav_mode, f'NAV2:{self.nav_mode}')
         self.ctx.publish_mapping_enable(self.nav_mode == 'MAPPING')
@@ -934,7 +934,7 @@ class MissionBTNode(Node):
         self.declare_parameter('enable_3d_scan', False)
         self.declare_parameter('stop_after_gas_found', False)
 
-        # 2순위 계기판 비전 점검(limo_gauge_demo_2.py) 파라미터
+        # 2순위 계기판 비전 점검(limo_gauge_demo.py) 파라미터
         self.declare_parameter('enable_gauge_inspection', True)
         self.declare_parameter('gauge_inspect_interval_sec', 300.0)
         self.declare_parameter('gauge_inspect_timeout_sec', 12.0)
@@ -975,7 +975,7 @@ class MissionBTNode(Node):
         self.allow_nav2_fallback_explore = bool(self.get_parameter('allow_nav2_fallback_explore').value)
         self.map_free_max_value = int(self.get_parameter('map_free_max_value').value)
 
-        # TF2 버퍼 (map -> base_link 조회: mock_team_tester_2 및 SLAM 공용)
+        # TF2 버퍼 (map -> base_link 조회: mock_team_tester 및 SLAM 공용)
         self.tf_buffer = tf2_ros.Buffer() if tf2_ros is not None else None
         self.tf_listener = (
             tf2_ros.TransformListener(self.tf_buffer, self)
@@ -1028,14 +1028,14 @@ class MissionBTNode(Node):
         self.create_subscription(OccupancyGrid, '/map', self.map_cb, 10, callback_group=self.cb_group)
         self.create_subscription(String, '/scan_status', self.scan_status_cb, 10, callback_group=self.cb_group)
 
-        # 외부/Mock 가스 신호 및 계기판 비전 노드(limo_gauge_demo_2.py) 연동 구독
+        # 외부/Mock 가스 신호 및 계기판 비전 노드(limo_gauge_demo.py) 연동 구독
         self.create_subscription(Bool, '/gas/detected', self.cb_gas_detected, 10, callback_group=self.cb_group)
         self.create_subscription(Bool, '/gas/trace_done', self.cb_gas_trace_done, 10, callback_group=self.cb_group)
         self.create_subscription(Bool, '/gauge/passive_detected', self.cb_gauge_passive, 10, callback_group=self.cb_group)
         self.create_subscription(Bool, '/gauge/inspect_done', self.cb_gauge_done, 10, callback_group=self.cb_group)
         self.create_subscription(Bool, '/gauge/danger_alert', self.cb_gauge_danger, 10, callback_group=self.cb_group)
 
-        # ROS 2 Publishers (limo_gauge_demo_2.py 웹 대시보드 & mock_team_tester_2.py 완전 호환)
+        # ROS 2 Publishers (limo_gauge_demo.py 웹 대시보드 & mock_team_tester.py 완전 호환)
         self.cmd_pub = self.create_publisher(Twist, self.cmd_vel_topic, 10)
         self.state_pub = self.create_publisher(String, '/mission/state', 10)
         self.detail_state_pub = self.create_publisher(String, '/mission/bt_state', 10)

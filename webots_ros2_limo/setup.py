@@ -58,16 +58,13 @@ setup(
     extras_require={'test': ['pytest']},
     entry_points={
         'console_scripts': [
-            'auto_explorer = webots_ros2_limo.auto_explorer:main',
-            'mq3_serial_bridge = webots_ros2_limo.mq3_serial_bridge:main',
-            'mq3_characterization_logger = webots_ros2_limo.mq3_characterization_logger:main',
-            'scd41_serial_bridge = webots_ros2_limo.scd41_serial_bridge:main',
-            'scd41_characterization_logger = webots_ros2_limo.scd41_characterization_logger:main',
             'scd30_serial_bridge = webots_ros2_limo.scd30_serial_bridge:main',
             'scd30_characterization_logger = webots_ros2_limo.scd30_characterization_logger:main',
             'navigation_action_server = webots_ros2_limo.navigation_action_server:main',
             'gas_tracker_action_server = webots_ros2_limo.gas_tracker_action_server:main',
             'mission_bt_node = webots_ros2_limo.mission_bt_node:main',
+            'limo_gauge_demo = webots_ros2_limo.limo_gauge_demo:main',
+            'mock_team_tester = webots_ros2_limo.mock_team_tester:main',
         ],
     },
 )
