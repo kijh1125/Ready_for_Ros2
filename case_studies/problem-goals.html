@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1. 문제정의 및 목표 | limo project</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        deepBlue: '#003366',
+                        darkBlue: '#0A192F',
+                        lightBlue: '#E6F0FA',
+                        kakaoYellow: '#FEE500',
+                        kakaoBrown: '#3C1E1E'
+                    },
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body.limo-edit-mode [data-edit-id],
+        body.limo-edit-mode .limo-editable-block,
+        body.limo-edit-mode .ppt-editable {
+            outline: 2px dashed #3b82f6 !important;
+            outline-offset: 3px;
+            background-color: rgba(239, 246, 255, 0.55) !important;
+            border-radius: 8px;
+            min-height: 1.5em;
+            min-width: 50px;
+            padding: 4px 8px;
+            cursor: text !important;
+            transition: all 0.15s ease;
+        }
+        body.limo-edit-mode [data-edit-id]:focus,
+        body.limo-edit-mode .limo-editable-block:focus,
+        body.limo-edit-mode .ppt-editable:focus {
+            outline: 2px solid #1d4ed8 !important;
+            background-color: #ffffff !important;
+            color: #111827 !important;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.22);
+        }
+        body.limo-edit-mode [data-edit-id]:empty::before,
+        body.limo-edit-mode .limo-editable-block:empty::before,
+        body.limo-edit-mode .ppt-editable:empty::before {
+            content: attr(data-placeholder);
+            color: #94a3b8;
+            font-weight: 400;
+            font-style: italic;
+            pointer-events: none;
+        }
+        body.limo-edit-mode .limo-rich-area {
+            border: 2px dashed #93c5fd;
+            background-color: rgba(248, 250, 252, 0.7);
+            border-radius: 16px;
+            padding: 16px;
+            min-height: 80px;
+            position: relative;
+        }
+        body.limo-edit-mode .limo-rich-area.limo-active-rich {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+        }
+        body.limo-edit-mode .limo-rich-area:empty::before {
+            content: attr(data-placeholder);
+            color: #64748b;
+            font-size: 0.95rem;
+            display: block;
+            pointer-events: none;
+        }
+        .limo-img-controls, .limo-del-btn, .ppt-only-edit {
+            display: none !important;
+        }
+        body.limo-edit-mode .limo-img-wrap {
+            outline: 2px dashed #3b82f6;
+            outline-offset: 2px;
+        }
+        body.limo-edit-mode .limo-img-wrap .limo-img-controls {
+            display: flex !important;
+        }
+        body.limo-edit-mode .limo-del-btn {
+            display: inline-flex !important;
+        }
+        body.limo-edit-mode .ppt-only-edit {
+            display: flex !important;
+        }
+        .ppt-slide {
+            min-height: 420px;
+        }
+        body.limo-edit-mode .ppt-slide.ppt-active-slide {
+            box-shadow: 0 0 0 3px #2563eb, 0 20px 35px -10px rgba(15, 23, 42, 0.15) !important;
+        }
+        body:not(.limo-edit-mode) .ppt-dropzone[data-has-img="false"],
+        body:not(.limo-edit-mode) .ppt-video-dropzone[data-has-vid="false"] {
+            display: none !important;
+        }
+        body:not(.limo-edit-mode) .ppt-dropzone[data-has-img="true"],
+        body:not(.limo-edit-mode) .ppt-video-dropzone[data-has-vid="true"] {
+            border: none !important;
+            background: transparent !important;
+            padding: 0 !important;
+            min-height: 0 !important;
+        }
+        .ppt-dropzone.drag-over, .ppt-video-dropzone.drag-over {
+            border-color: #2563eb !important;
+            background-color: #eff6ff !important;
+        }
+        body.limo-wide-mode #docNav {
+            display: none !important;
+        }
+        body.limo-wide-mode .limo-page-shell {
+            max-width: 100% !important;
+            padding-left: 1.5rem !important;
+            padding-right: 1.5rem !important;
+        }
+        #pptSlideshowOverlay .ppt-slide {
+            width: 100%;
+            max-width: 94vw;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased text-gray-800 bg-gray-50 overflow-x-hidden text-lg">
+<div class="fixed top-28 right-6 z-[900] flex flex-col gap-3">
+        <a href="javascript:void(0)" class="relative flex items-center justify-center w-11 h-11 bg-kakaoYellow rounded-full shadow-lg hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 group">
+            <svg class="w-5 h-5 text-kakaoBrown fill-current" viewBox="0 0 24 24"><path d="M12 3C6.477 3 2 6.42 2 10.638c0 2.706 1.83 5.086 4.604 6.353-.162.593-.586 2.167-.674 2.508-.109.423.16.423.336.297.137-.098 2.17-1.5 3.037-2.096.902.133 1.834.204 2.797.204 5.523 0 10-3.42 10-7.638C22 6.42 17.523 3 12 3z"/></svg>
+            <span class="absolute right-14 top-1/2 -translate-y-1/2 bg-white text-gray-800 text-base px-4 py-2 rounded-xl shadow-md whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none font-bold border border-gray-200">카카오톡 문의</span>
+        </a>
+        <a href="javascript:void(0)" class="relative flex items-center justify-center w-11 h-11 bg-[#03C75A] rounded-full shadow-lg hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 group">
+            <span class="text-white font-black text-lg">N</span>
+            <span class="absolute right-14 top-1/2 -translate-y-1/2 bg-white text-gray-800 text-base px-4 py-2 rounded-xl shadow-md whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none font-bold border border-gray-200">공식 블로그</span>
+        </a>
+        <a href="javascript:void(0)" class="relative flex items-center justify-center w-11 h-11 bg-[#FF0000] rounded-full shadow-lg hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 group">
+            <svg class="w-5 h-5 text-white fill-current" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.5 12 3.5 12 3.5s-7.505 0-9.377.55a3.016 3.016 0 0 0-2.122 2.136C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.55 9.376.55 9.376.55s7.505 0 9.377-.55a3.016 3.016 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+            <span class="absolute right-14 top-1/2 -translate-y-1/2 bg-white text-gray-800 text-base px-4 py-2 rounded-xl shadow-md whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none font-bold border border-gray-200">공식 유튜브</span>
+        </a>
+    </div>
+<nav class="fixed top-0 left-0 z-50 w-full bg-white/95 backdrop-blur-md shadow-sm border-b border-gray-200 transition-all duration-300">
+        <div class="max-w-7xl xl:max-w-[1440px] mx-auto px-6 h-20 flex items-center justify-between gap-6">
+            <div class="flex items-center flex-shrink-0">
+                <a href="application-case-studies.html" class="flex items-center hover:opacity-80 transition-opacity duration-300">
+                    <span class="text-2xl md:text-3xl font-black tracking-tighter text-deepBlue">limo project</span>
+                </a>
+                <span class="font-medium text-gray-300 text-lg mx-3 hidden md:inline-block cursor-default">|</span>
+                <a href="javascript:void(0)" class="hidden md:inline-flex items-center px-3.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-xs md:text-sm font-bold text-slate-700 hover:opacity-80 transition-opacity duration-300 cursor-default">
+                    aerospace univers Business partner
+                </a>
+                <span class="font-medium text-gray-300 text-lg mx-3 hidden lg:inline-block cursor-default">|</span>
+                <a href="javascript:void(0)" class="font-medium text-gray-500 text-lg hidden lg:inline-block hover:text-deepBlue transition-colors cursor-default">공식 홈페이지</a>
+            </div>
+            
+            <div class="flex space-x-4 md:space-x-6 text-sm md:text-base font-bold text-gray-700 items-center overflow-x-auto whitespace-nowrap md:overflow-visible md:whitespace-normal [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <a href="javascript:void(0)" class="hover:text-deepBlue transition-colors whitespace-nowrap cursor-default">Specification</a>
+                <div class="relative h-20 flex items-center" data-nav-dropdown>
+                    <a href="javascript:void(0)" class="hover:text-deepBlue transition-colors cursor-pointer whitespace-nowrap">Payloads</a>
+                    <div class="hidden w-[280px] z-50 pt-4" data-dropdown-panel>
+                        <div class="bg-white rounded-xl shadow-md border border-gray-200 p-2 grid grid-cols-2 gap-1">
+                            <a href="javascript:void(0)" class="block px-3 py-2 text-sm text-gray-700 hover:bg-lightBlue hover:text-deepBlue transition-colors font-medium rounded-lg cursor-default">LiDAR</a>
+                            <a href="javascript:void(0)" class="block px-3 py-2 text-sm text-gray-700 hover:bg-lightBlue hover:text-deepBlue transition-colors font-medium rounded-lg cursor-default">Depth CAM</a>
+                            <a href="javascript:void(0)" class="block px-3 py-2 text-sm text-gray-700 hover:bg-lightBlue hover:text-deepBlue transition-colors font-medium rounded-lg cursor-default">Gas Sensor</a>
+                            <a href="javascript:void(0)" class="block px-3 py-2 text-sm text-gray-700 hover:bg-lightBlue hover:text-deepBlue transition-colors font-medium rounded-lg cursor-default">Jetson Orin</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative h-20 flex items-center" data-nav-dropdown>
+                    <a href="javascript:void(0)" class="hover:text-deepBlue transition-colors cursor-pointer whitespace-nowrap">SPOT Insights</a>
+                    <div class="hidden w-[150px] z-50 pt-4" data-dropdown-panel>
+                        <div class="bg-white rounded-xl shadow-md border border-gray-200 py-2">
+                            <a href="javascript:void(0)" class="block px-3 py-2 text-sm text-gray-700 hover:bg-lightBlue hover:text-deepBlue transition-colors font-medium cursor-default">Blog</a>
+                            <a href="javascript:void(0)" class="block px-3 py-2 text-sm text-gray-700 hover:bg-lightBlue hover:text-deepBlue transition-colors font-medium cursor-default">Webinar</a>
+                            <a href="javascript:void(0)" class="block px-3 py-2 text-sm text-gray-700 hover:bg-lightBlue hover:text-deepBlue transition-colors font-medium cursor-default">Updates</a>
+                            <a href="javascript:void(0)" class="block px-3 py-2 text-sm text-gray-700 hover:bg-lightBlue hover:text-deepBlue transition-colors font-medium cursor-default">Field Tips</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative h-20 flex items-center" data-nav-dropdown>
+                    <a href="application-case-studies.html" class="transition-colors cursor-pointer whitespace-nowrap text-deepBlue">Case Studies</a>
+                    <div class="hidden w-[270px] z-50 pt-4" data-dropdown-panel>
+                        <div class="bg-white rounded-xl shadow-md border border-gray-200 py-2">
+                            <a href="problem-goals.html" class="block px-3.5 py-2 text-sm text-gray-700 hover:bg-lightBlue hover:text-deepBlue transition-colors font-medium">1. 문제정의 및 목표</a>
+                            <a href="system-architecture.html" class="block px-3.5 py-2 text-sm text-gray-700 hover:bg-lightBlue hover:text-deepBlue transition-colors font-medium">2. 시스템 아키텍처 및 현장 시나리오</a>
+                            <a href="application-case-studies.html" class="block px-3.5 py-2 text-sm text-deepBlue font-bold hover:bg-lightBlue transition-colors">3. 업무별 활용 사례</a>
+                            <a href="troubleshooting.html" class="block px-3.5 py-2 text-sm text-gray-700 hover:bg-lightBlue hover:text-deepBlue transition-colors font-medium">4. 트러블슈팅</a>
+                            <a href="scalability.html" class="block px-3.5 py-2 text-sm text-gray-700 hover:bg-lightBlue hover:text-deepBlue transition-colors font-medium">5. 확장성 및 차별성</a>
+                        </div>
+                    </div>
+                </div>
+                <a href="../demo-room.html" class="transition-colors whitespace-nowrap hover:text-deepBlue">Live Demo Room</a>
+                <div class="relative h-20 flex items-center" data-nav-dropdown>
+                    <a href="javascript:void(0)" class="hover:text-deepBlue transition-colors cursor-pointer whitespace-nowrap">프로젝트 소식</a>
+                    <div class="hidden w-[150px] z-50 pt-4" data-dropdown-panel>
+                        <div class="bg-white rounded-xl shadow-md border border-gray-200 py-2">
+                            <a href="javascript:void(0)" class="block px-3 py-2 text-sm text-gray-700 hover:bg-lightBlue hover:text-deepBlue transition-colors font-medium cursor-default">팀 소식</a>
+                            <a href="javascript:void(0)" class="block px-3 py-2 text-sm text-gray-700 hover:bg-lightBlue hover:text-deepBlue transition-colors font-medium cursor-default">전시회&amp;행사</a>
+                            <a href="javascript:void(0)" class="block px-3 py-2 text-sm text-gray-700 hover:bg-lightBlue hover:text-deepBlue transition-colors font-medium cursor-default">뉴스레터</a>
+                        </div>
+                    </div>
+                </div>
+                <a href="javascript:void(0)" class="bg-deepBlue text-white px-5 py-2 rounded-full font-bold hover:bg-[#002347] transition-colors whitespace-nowrap shadow-sm cursor-default">문의하기</a>
+            </div>
+        </div>
+    </nav>
+    <script>
+        (function() {
+            var dropdowns = document.querySelectorAll('[data-nav-dropdown]');
+            var openPanel = null;
+            function closeAll() {
+                dropdowns.forEach(function(wrap) {
+                    var panel = wrap.querySelector('[data-dropdown-panel]');
+                    panel.classList.add('hidden');
+                    panel.style.position = ''; panel.style.top = ''; panel.style.left = ''; panel.style.transform = '';
+                });
+                openPanel = null;
+            }
+            function isMouseUser() { return window.matchMedia('(hover: hover) and (pointer: fine)').matches; }
+            dropdowns.forEach(function(wrap) {
+                var trigger = wrap.querySelector('a');
+                var panel = wrap.querySelector('[data-dropdown-panel]');
+                function open() {
+                    closeAll();
+                    var rect = trigger.getBoundingClientRect();
+                    panel.style.position = 'fixed';
+                    panel.style.top = rect.bottom + 'px';
+                    panel.style.left = (rect.left + rect.width / 2) + 'px';
+                    panel.style.transform = 'translateX(-50%)';
+                    panel.classList.remove('hidden');
+                    openPanel = panel;
+                }
+                wrap.addEventListener('mouseenter', function() { if (isMouseUser()) open(); });
+                wrap.addEventListener('mouseleave', function() { if (isMouseUser()) closeAll(); });
+                trigger.addEventListener('click', function(e) {
+                    if (!isMouseUser()) {
+                        if (openPanel === panel) { closeAll(); } else { e.preventDefault(); open(); }
+                    }
+                });
+            });
+            document.addEventListener('click', function(e) { if (openPanel && !e.target.closest('[data-nav-dropdown]')) closeAll(); });
+            window.addEventListener('scroll', closeAll, { passive: true });
+            window.addEventListener('resize', closeAll);
+        })();
+    </script>
+<section class="relative pt-36 pb-20 bg-slate-900 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 relative z-10 text-center">
+            <span class="inline-block px-4 py-1.5 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-300 text-sm font-bold tracking-wider uppercase mb-5">LIMO PROJECT &middot; ROOT SYSTEM ARCHITECTURE</span>
+            <h2  class="text-4xl md:text-6xl lg:text-7xl font-black mb-6 text-white tracking-tight break-keep leading-tight">가스감지 역추적 로봇</h2>
+            <p  class="text-xl md:text-2xl font-medium text-slate-300 break-keep max-w-4xl mx-auto leading-relaxed mt-4">ROS 2 3단계 우선순위 선점 제어로 자율 매핑·순찰과 계기판 정기점검,
+가스 역추적·3D 관제까지 통합한 화학플랜트 무인 안전점검 시스템 로봇</p>
+        </div>
+        <div class="absolute top-0 left-0 w-full h-full overflow-hidden z-0 pointer-events-none opacity-20">
+            <div class="absolute -top-[20%] -left-[10%] w-[50%] h-[100%] rounded-full bg-blue-600 blur-[120px]"></div>
+            <div class="absolute top-[40%] -right-[10%] w-[40%] h-[80%] rounded-full bg-cyan-500 blur-[120px]"></div>
+        </div>
+    </section>
+<div class="limo-page-shell max-w-[1680px] mx-auto px-6 lg:flex lg:items-start lg:gap-8">
+<nav aria-label="문서 탐색" id="docNav" class="hidden lg:block lg:sticky lg:top-28 z-40 w-68 flex-shrink-0 max-h-[78vh] overflow-y-auto bg-white/95 backdrop-blur-md rounded-2xl shadow-lg border border-gray-200 py-4" style="width: 17rem;">
+        <div class="px-5 pb-2 mb-1 text-xs font-bold text-gray-400 uppercase tracking-wider border-b border-gray-100">가스감지 역추적 로봇</div>
+        <ul class="text-base pt-2 space-y-0.5">
+            <li>
+                <a href="problem-goals.html" class="block px-5 py-2.5 font-bold text-deepBlue bg-lightBlue transition-colors break-keep leading-snug">1. 문제정의 및 목표</a>
+            </li>
+            <li>
+                <a href="system-architecture.html#page=1" class="block px-5 py-2.5 font-bold text-gray-700 hover:text-deepBlue hover:bg-gray-50 transition-colors break-keep leading-snug">2. 시스템 아키텍처 및 현장 시나리오</a>
+                <ul class="pl-3 pr-2 border-l-2 border-lightBlue ml-5 my-1.5 space-y-1">
+                    <li><a href="system-architecture.html#page=1" class="block px-3 py-1.5 text-sm text-gray-600 hover:text-deepBlue transition-colors leading-snug">1페이지 · 시스템 아키텍처</a></li>
+                    <li><a href="system-architecture.html#page=2" class="block px-3 py-1.5 text-sm text-gray-600 hover:text-deepBlue transition-colors leading-snug">2페이지 · 현장 시나리오</a></li>
+                </ul>
+            </li>
+            <li>
+                <a href="application-case-studies.html" class="block px-5 py-2.5 font-bold text-gray-700 hover:text-deepBlue hover:bg-gray-50 transition-colors break-keep leading-snug">3. 업무별 활용 사례</a>
+                <ul class="pl-3 pr-2 border-l-2 border-lightBlue ml-5 my-1.5 space-y-1">
+                    <li><a data-sidebar-act="1" href="application-case-studies/act1-gas-backtracking.html" class="block px-3 py-2 text-sm text-gray-600 hover:text-deepBlue transition-colors leading-snug break-keep">act1.가스 역추적과 3d 공간 시각화</a></li>
+                    <li><a data-sidebar-act="2" href="application-case-studies/act2-gauge-inspection.html" class="block px-3 py-2 text-sm text-gray-600 hover:text-deepBlue transition-colors leading-snug break-keep">act2.계기판 복원 및 정기점검</a></li>
+                    <li><a data-sidebar-act="3" href="application-case-studies/act3-slam-nav2.html" class="block px-3 py-2 text-sm text-gray-600 hover:text-deepBlue transition-colors leading-snug break-keep">act3.자동 mapping 및 자율주행</a></li>
+                </ul>
+            </li>
+            <li>
+                <a href="troubleshooting.html#page=1" class="block px-5 py-2.5 font-bold text-gray-700 hover:text-deepBlue hover:bg-gray-50 transition-colors break-keep leading-snug">4. 트러블슈팅</a>
+                <ul class="pl-3 pr-2 border-l-2 border-lightBlue ml-5 my-1.5 space-y-1">
+                    <li><a href="troubleshooting.html#page=1" class="block px-3 py-1.5 text-sm text-gray-600 hover:text-deepBlue transition-colors leading-snug">1페이지 · 트러블슈팅 요약</a></li>
+                    <li><a href="troubleshooting.html#page=2" class="block px-3 py-1.5 text-sm text-gray-600 hover:text-deepBlue transition-colors leading-snug">2페이지 · 트러블슈팅 상세</a></li>
+                </ul>
+            </li>
+            <li>
+                <a href="scalability.html" class="block px-5 py-2.5 font-bold text-gray-700 hover:text-deepBlue hover:bg-gray-50 transition-colors break-keep leading-snug">5. 확장성 및 차별성</a>
+            </li>
+            <li class="mt-2 pt-2 border-t border-gray-100">
+                <a href="../demo-room.html" class="block px-5 py-2.5 font-bold text-indigo-700 hover:bg-indigo-50 transition-colors">🎬 Live Demo Room</a>
+            </li>
+        </ul>
+    </nav>
+    <main class="flex-1 min-w-0 py-14">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div class="flex flex-wrap items-center gap-2 text-blue-600 font-bold text-base md:text-lg">
+                <a href="application-case-studies.html" class="hover:underline">가스감지 역추적 로봇</a>
+                <span>&gt;</span>
+                <span>1. 문제정의 및 목표</span>
+                
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <span id="pptSlideCountBadge" class="px-3.5 py-1.5 rounded-full bg-slate-200 text-slate-700 text-xs font-extrabold">총 1장</span>
+                <button type="button" id="pptToggleWideBtn" class="px-4 py-2 rounded-full bg-white hover:bg-blue-50 text-deepBlue border border-slate-300 text-sm font-bold shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer">
+                    <span>↔</span><span>화면 가로 끝까지 넓히기</span>
+                </button>
+                <button type="button" id="pptStartSlideshowBtn" class="px-4 py-2 rounded-full bg-slate-900 hover:bg-blue-700 text-white text-sm font-bold shadow transition-colors flex items-center gap-1.5 cursor-pointer">
+                    <span>🖥️</span><span>슬라이드쇼 보기</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="mb-8">
+            <span id="demoPageBadge" class="inline-block px-3.5 py-1 rounded-full bg-lightBlue text-deepBlue text-xs font-extrabold tracking-wider mb-3">01 · PROBLEM DEFINITION & GOALS</span>
+            <h1 id="pageTitleHeading" class="text-3xl md:text-5xl font-black text-gray-900 break-keep leading-tight">1. 문제정의 및 목표</h1>
+            <p id="pageSubHeading" class="mt-3 text-lg text-gray-600 break-keep"><b>화학공장 3대 현장 리스크를 '사전 지도 없는 완전 무인 자율 순찰'로 해결</b></p>
+            
+        </div>
+
+        <div id="pptSlideDeck" class="space-y-10"><article class="ppt-slide bg-white border border-slate-200 rounded-3xl shadow-md p-3 md:p-5 flex flex-col transition-all" data-layout="fullimg">
+            <div class="flex items-center justify-between pb-3 mb-3 px-2 border-b border-slate-200">
+                <div class="flex items-center gap-3 flex-1 min-w-0">
+                    <span class="ppt-slide-badge px-3 py-1 rounded-full bg-deepBlue text-white text-xs font-extrabold tracking-wider flex-shrink-0">SLIDE 01</span>
+                    <h2 class="ppt-editable text-xl md:text-2xl font-black text-slate-900 break-keep flex-1">현장 문제 상황 스토리보드</h2>
+                </div>
+                
+            </div>
+            <div class="flex flex-col gap-3 flex-1 w-full">
+                <div class="ppt-dropzone relative w-full rounded-2xl border-0 bg-white flex flex-col items-center justify-center p-0 overflow-hidden transition-all" data-has-img="true">
+                    
+                        <p class="text-sm font-bold text-slate-700">클릭하거나 이미지를 드래그해 첨부 (100% 원본 무손실)</p>
+                        <p class="text-xs text-slate-400 mt-1">PC 파일 업로드 / Ctrl+V 붙여넣기 지원</p>
+                        
+                    </div>
+                    <img class="ppt-dz-img w-full rounded-2xl object-contain bg-white cursor-zoom-in" data-w="100" data-h="auto" data-align="center" style="width: 100%; height: auto; max-height: none; display: block; margin: 0 auto; object-fit: contain; image-rendering: -webkit-optimize-contrast;" alt="현장 문제 상황 N컷 만화" src="../assets/media/img_QcjGAi586i5p6b.webp">
+                    
+                </div>
+                <div class="ppt-editable text-sm md:text-base text-slate-500 text-center px-2"></div>
+                <div class="ppt-extra-stack space-y-3"></div>
+            </div>
+        </article><article class="ppt-slide bg-[#F8FAFC] border border-slate-200 rounded-3xl shadow-md p-6 md:p-10 flex flex-col transition-all" data-layout="blank">
+            <div class="flex items-center justify-between pb-4 mb-6 border-b border-slate-200/80">
+                <div class="flex items-center gap-3 flex-1 min-w-0">
+                    <span class="ppt-slide-badge px-3 py-1 rounded-full bg-deepBlue text-white text-xs font-extrabold tracking-wider flex-shrink-0">SLIDE 02</span>
+                    <h2 class="ppt-editable text-2xl md:text-3xl font-black text-slate-900 tracking-tight break-keep flex-1">현장 3대 핵심 문제점</h2>
+                </div>
+                
+            </div>
+            <div class="flex flex-col gap-6 flex-1">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Card 1 -->
+                    <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-7 md:p-8 flex flex-col items-start hover:shadow-md transition-shadow">
+                        <div class="w-14 h-14 rounded-full bg-[#E8F0FE] text-[#2563EB] flex items-center justify-center mb-6 flex-shrink-0">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="ppt-editable text-xl md:text-[22px] font-black text-slate-900 mb-3 break-keep leading-snug">유독 가스 누출 예방 저조</h3>
+                        <p class="ppt-editable text-base text-slate-600 leading-relaxed break-keep">유독 가스 누출 사고 예방률이 저조하며, 작업자가 위험 구역에 초기 투입될 경우 질식·중독 사고 위험에 노출됩니다.</p>
+                    </div>
+                    <!-- Card 2 -->
+                    <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-7 md:p-8 flex flex-col items-start hover:shadow-md transition-shadow">
+                        <div class="w-14 h-14 rounded-full bg-[#E8F0FE] text-[#2563EB] flex items-center justify-center mb-6 flex-shrink-0">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="ppt-editable text-xl md:text-[22px] font-black text-slate-900 mb-3 break-keep leading-snug">아날로그 계기판 식별 한계</h3>
+                        <p class="ppt-editable text-base text-slate-600 leading-relaxed break-keep">아날로그식 계기판은 수기 판독으로 오기입률이 상승하며, 오염된 계기판은 정확히 식별하기 어렵습니다.</p>
+                    </div>
+                    <!-- Card 3 -->
+                    <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-7 md:p-8 flex flex-col items-start hover:shadow-md transition-shadow">
+                        <div class="w-14 h-14 rounded-full bg-[#E8F0FE] text-[#2563EB] flex items-center justify-center mb-6 flex-shrink-0">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941"></path>
+                            </svg>
+                        </div>
+                        <h3 class="ppt-editable text-xl md:text-[22px] font-black text-slate-900 mb-3 break-keep leading-snug">복잡 구역 파악 · 순찰 부담</h3>
+                        <p class="ppt-editable text-base text-slate-600 leading-relaxed break-keep">넓고 복잡한 구역의 공간 파악 및 상시 순찰 부담이 크며, 사전 지도 부재로 인한 사각지대가 발생합니다.</p>
+                    </div>
+                </div>
+                <div class="ppt-extra-stack space-y-4"></div>
+            </div>
+        </article><article class="ppt-slide bg-white border border-slate-200 rounded-3xl shadow-md p-6 md:p-10 flex flex-col transition-all" data-layout="blank">
+            <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-200">
+                <div class="flex items-center gap-3 flex-1 min-w-0">
+                    <span class="ppt-slide-badge px-3 py-1 rounded-full bg-deepBlue text-white text-xs font-extrabold tracking-wider flex-shrink-0">SLIDE 03</span>
+                    <h2 class="ppt-editable text-xl md:text-2xl font-black text-slate-900 break-keep flex-1">문제점 -&gt; 해결목표 압축표</h2>
+                </div>
+                
+            </div>
+            <div class="flex flex-col gap-6 flex-1">
+                <div class="ppt-editable overflow-x-auto">
+                    <table class="w-full border-collapse text-base text-slate-800 rounded-xl overflow-hidden">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-900 font-bold">
+                                <th class="border border-slate-300 px-4 py-3 text-left w-[16%]">구분</th>
+                                <th class="border border-slate-300 px-4 py-3 text-left w-[28%]">01. 유독 가스 누출 (<code class="font-mono bg-blue-50 text-deepBlue rounded px-1.5 py-0.5 text-sm">Act 1</code>)</th>
+                                <th class="border border-slate-300 px-4 py-3 text-left w-[28%]">02. 노후 설비 점검 (<code class="font-mono bg-blue-50 text-deepBlue rounded px-1.5 py-0.5 text-sm">Act 2</code>)</th>
+                                <th class="border border-slate-300 px-4 py-3 text-left w-[28%]">03. 복잡 구역 순찰 (<code class="font-mono bg-blue-50 text-deepBlue rounded px-1.5 py-0.5 text-sm">Act 3</code>)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="bg-white">
+                                <td class="border border-slate-300 px-4 py-3 font-bold bg-slate-50">현장 문제 (AS-IS)</td>
+                                <td class="border border-slate-300 px-4 py-3">인력 초기 투입 시 질식·중독 위험</td>
+                                <td class="border border-slate-300 px-4 py-3">디지털화 불가 · 수기 판독 오기입 및 누락</td>
+                                <td class="border border-slate-300 px-4 py-3">사전 지도 부재 · 광활한 구역 사각지대</td>
+                            </tr>
+                            <tr class="bg-white">
+                                <td class="border border-slate-300 px-4 py-3 font-bold bg-slate-50">해결 목표 (TO-BE)</td>
+                                <td class="border border-slate-300 px-4 py-3">감지 즉시 <b>1순위 선점 역추적</b> 및 3D 시각화</td>
+                                <td class="border border-slate-300 px-4 py-3">오염된 계기판 정면 복원 · <b>자동 정기점검</b></td>
+                                <td class="border border-slate-300 px-4 py-3">투입 즉시 <b>자율 SLAM 매핑</b> · 상시 순찰</td>
+                            </tr>
+                            <tr class="bg-white">
+                                <td class="border border-slate-300 px-4 py-3 font-bold bg-slate-50">핵심 KPI</td>
+                                <td class="border border-slate-300 px-4 py-3">위험 구역 <b>인력 투입 0</b> / 안전 후진 <b>1.5m</b></td>
+                                <td class="border border-slate-300 px-4 py-3">최대 <b>±55°</b> 인식 / <b>5분(300s)</b> 주기 복귀</td>
+                                <td class="border border-slate-300 px-4 py-3">사전 지도 <b>Zero</b> / <b>GPR</b> 전 구역 커버</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="bg-blue-50/80 border border-blue-200 rounded-2xl px-6 py-5">
+                    <h3 class="ppt-editable text-lg md:text-xl font-black text-slate-900 break-keep leading-relaxed"><span class="text-deepBlue">최종 목표:</span> 사전 지도 없이 로봇 투입만으로 <span class="text-deepBlue">상시 매핑·순찰 → 정기 계기판 판독 → 비상 가스 역추적</span>까지 단일 ROS 2 시스템으로 완전 무인화</h3>
+                </div>
+                <div class="ppt-extra-stack space-y-4"></div>
+            </div>
+        </article></div>
+        
+
+        <div class="mt-14 pt-10 border-t border-gray-200 flex justify-center">
+            <a href="application-case-studies.html" class="inline-flex items-center px-8 py-4 bg-deepBlue text-white font-bold text-base md:text-lg rounded-full hover:bg-blue-800 shadow-lg hover:shadow-xl transition-all duration-300">
+                <svg class="w-5 h-5 mr-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                3. 업무별 활용 사례 목록으로 돌아가기
+            </a>
+        </div>
+    </main>
+</div>
+<footer class="bg-slate-900 text-gray-400">
+        <div class="max-w-5xl mx-auto px-6 py-12">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-6 pb-8">
+                <span class="text-2xl font-black tracking-tighter text-white">limo project</span>
+                <div class="flex items-center gap-3">
+                    <a href="javascript:void(0)" aria-label="카카오톡 문의" class="flex items-center justify-center w-9 h-9 bg-white/10 hover:bg-white/20 rounded-full transition-colors cursor-default"><svg class="w-4 h-4 text-white fill-current" viewBox="0 0 24 24"><path d="M12 3C6.477 3 2 6.42 2 10.638c0 2.706 1.83 5.086 4.604 6.353-.162.593-.586 2.167-.674 2.508-.109.423.16.423.336.297.137-.098 2.17-1.5 3.037-2.096.902.133 1.834.204 2.797.204 5.523 0 10-3.42 10-7.638C22 6.42 17.523 3 12 3z"/></svg></a>
+                    <a href="javascript:void(0)" aria-label="공식 블로그" class="flex items-center justify-center w-9 h-9 bg-white/10 hover:bg-white/20 rounded-full transition-colors cursor-default"><span class="text-white font-black text-sm">N</span></a>
+                    <a href="javascript:void(0)" aria-label="공식 유튜브" class="flex items-center justify-center w-9 h-9 bg-white/10 hover:bg-white/20 rounded-full transition-colors cursor-default"><svg class="w-4 h-4 text-white fill-current" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.5 12 3.5 12 3.5s-7.505 0-9.377.55a3.016 3.016 0 0 0-2.122 2.136C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.55 9.376.55 9.376.55s7.505 0 9.377-.55a3.016 3.016 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+                </div>
+            </div>
+            <div class="border-t border-dashed border-gray-700"></div>
+            <div class="pt-8 text-sm leading-relaxed">
+                <a href="javascript:void(0)" class="font-bold text-gray-200 hover:text-white underline underline-offset-2 cursor-default">개인정보처리방침</a>
+                <p class="mt-4">aerospace univers &nbsp;|&nbsp; 대표자 김지훈</p>
+                <p class="mt-4">이메일: <a href="mailto:kijh1125@naver.com" class="hover:text-white transition-colors">kijh1125@naver.com</a></p>
+                <p>대표전화: <a href="tel:01087746349" class="hover:text-white transition-colors">010-8774-6349</a></p>
+                <p class="mt-4">주소: 경기도 고양시 덕양구 항공대학로 76 (한국항공대학교)</p>
+            </div>
+        </div>
+    </footer>
+
+<!-- Fullscreen Image Lightbox -->
+<div id="limoLightbox" class="fixed inset-0 z-[2000] bg-slate-950/95 hidden items-center justify-center p-4 backdrop-blur-sm">
+    <button type="button" id="limoLightboxClose" class="fixed top-5 right-5 z-10 px-4 py-2 rounded-full bg-white/15 hover:bg-rose-600 text-white font-bold text-sm backdrop-blur transition-colors cursor-pointer">✕ 닫기 (ESC)</button>
+    <img id="limoLightboxImg" src="" alt="원본 확대 보기" class="max-w-[96vw] max-h-[92vh] object-contain rounded-xl shadow-2xl bg-white">
+</div>
+
+<!-- Fullscreen PPT Slideshow -->
+<div id="pptSlideshowOverlay" class="fixed inset-0 z-[1900] bg-slate-950/98 hidden flex-col">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800 text-white">
+        <div class="flex items-center gap-3">
+            <span class="px-3 py-1 rounded-full bg-blue-600 text-xs font-extrabold">PRESENTATION MODE</span>
+            <span id="pptShowCounter" class="text-sm font-bold text-slate-300">1 / 1</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <button type="button" id="pptShowPrev" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-bold cursor-pointer">← 이전</button>
+            <button type="button" id="pptShowNext" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-bold cursor-pointer">다음 →</button>
+            <button type="button" id="pptShowClose" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-sm font-bold cursor-pointer">✕ 종료 (ESC)</button>
+        </div>
+    </div>
+    <div id="pptShowStage" class="flex-1 overflow-y-auto p-6 md:p-10 flex items-start justify-center"></div>
+</div>
+
+<script>
+(function() {
+    const PAGES = [{"badge": "01 · PROBLEM DEFINITION & GOALS", "shortLabel": "Page 1", "titleHtml": "1. 문제정의 및 목표", "subHtml": "<b>화학공장 3대 현장 리스크를 '사전 지도 없는 완전 무인 자율 순찰'로 해결</b>", "slidesHtml": "<article class=\"ppt-slide bg-white border border-slate-200 rounded-3xl shadow-md p-3 md:p-5 flex flex-col transition-all\" data-layout=\"fullimg\">\n            <div class=\"flex items-center justify-between pb-3 mb-3 px-2 border-b border-slate-200\">\n                <div class=\"flex items-center gap-3 flex-1 min-w-0\">\n                    <span class=\"ppt-slide-badge px-3 py-1 rounded-full bg-deepBlue text-white text-xs font-extrabold tracking-wider flex-shrink-0\">SLIDE 01</span>\n                    <h2 class=\"ppt-editable text-xl md:text-2xl font-black text-slate-900 break-keep flex-1\">현장 문제 상황 스토리보드</h2>\n                </div>\n                \n            </div>\n            <div class=\"flex flex-col gap-3 flex-1 w-full\">\n                <div class=\"ppt-dropzone relative w-full rounded-2xl border-0 bg-white flex flex-col items-center justify-center p-0 overflow-hidden transition-all\" data-has-img=\"true\">\n                    \n                        <p class=\"text-sm font-bold text-slate-700\">클릭하거나 이미지를 드래그해 첨부 (100% 원본 무손실)</p>\n                        <p class=\"text-xs text-slate-400 mt-1\">PC 파일 업로드 / Ctrl+V 붙여넣기 지원</p>\n                        \n                    </div>\n                    <img class=\"ppt-dz-img w-full rounded-2xl object-contain bg-white cursor-zoom-in\" data-w=\"100\" data-h=\"auto\" data-align=\"center\" style=\"width: 100%; height: auto; max-height: none; display: block; margin: 0 auto; object-fit: contain; image-rendering: -webkit-optimize-contrast;\" alt=\"현장 문제 상황 N컷 만화\" src=\"../assets/media/img_QcjGAi586i5p6b.webp\">\n                    \n                </div>\n                <div class=\"ppt-editable text-sm md:text-base text-slate-500 text-center px-2\"></div>\n                <div class=\"ppt-extra-stack space-y-3\"></div>\n            </div>\n        </article><article class=\"ppt-slide bg-[#F8FAFC] border border-slate-200 rounded-3xl shadow-md p-6 md:p-10 flex flex-col transition-all\" data-layout=\"blank\">\n            <div class=\"flex items-center justify-between pb-4 mb-6 border-b border-slate-200/80\">\n                <div class=\"flex items-center gap-3 flex-1 min-w-0\">\n                    <span class=\"ppt-slide-badge px-3 py-1 rounded-full bg-deepBlue text-white text-xs font-extrabold tracking-wider flex-shrink-0\">SLIDE 02</span>\n                    <h2 class=\"ppt-editable text-2xl md:text-3xl font-black text-slate-900 tracking-tight break-keep flex-1\">현장 3대 핵심 문제점</h2>\n                </div>\n                \n            </div>\n            <div class=\"flex flex-col gap-6 flex-1\">\n                <div class=\"grid grid-cols-1 md:grid-cols-3 gap-6\">\n                    <!-- Card 1 -->\n                    <div class=\"bg-white rounded-2xl border border-slate-200/90 shadow-sm p-7 md:p-8 flex flex-col items-start hover:shadow-md transition-shadow\">\n                        <div class=\"w-14 h-14 rounded-full bg-[#E8F0FE] text-[#2563EB] flex items-center justify-center mb-6 flex-shrink-0\">\n                            <svg class=\"w-7 h-7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" viewBox=\"0 0 24 24\">\n                                <path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z\"></path>\n                            </svg>\n                        </div>\n                        <h3 class=\"ppt-editable text-xl md:text-[22px] font-black text-slate-900 mb-3 break-keep leading-snug\">유독 가스 누출 예방 저조</h3>\n                        <p class=\"ppt-editable text-base text-slate-600 leading-relaxed break-keep\">유독 가스 누출 사고 예방률이 저조하며, 작업자가 위험 구역에 초기 투입될 경우 질식·중독 사고 위험에 노출됩니다.</p>\n                    </div>\n                    <!-- Card 2 -->\n                    <div class=\"bg-white rounded-2xl border border-slate-200/90 shadow-sm p-7 md:p-8 flex flex-col items-start hover:shadow-md transition-shadow\">\n                        <div class=\"w-14 h-14 rounded-full bg-[#E8F0FE] text-[#2563EB] flex items-center justify-center mb-6 flex-shrink-0\">\n                            <svg class=\"w-7 h-7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" viewBox=\"0 0 24 24\">\n                                <path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z\"></path>\n                            </svg>\n                        </div>\n                        <h3 class=\"ppt-editable text-xl md:text-[22px] font-black text-slate-900 mb-3 break-keep leading-snug\">아날로그 계기판 식별 한계</h3>\n                        <p class=\"ppt-editable text-base text-slate-600 leading-relaxed break-keep\">아날로그식 계기판은 수기 판독으로 오기입률이 상승하며, 오염된 계기판은 정확히 식별하기 어렵습니다.</p>\n                    </div>\n                    <!-- Card 3 -->\n                    <div class=\"bg-white rounded-2xl border border-slate-200/90 shadow-sm p-7 md:p-8 flex flex-col items-start hover:shadow-md transition-shadow\">\n                        <div class=\"w-14 h-14 rounded-full bg-[#E8F0FE] text-[#2563EB] flex items-center justify-center mb-6 flex-shrink-0\">\n                            <svg class=\"w-7 h-7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" viewBox=\"0 0 24 24\">\n                                <path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941\"></path>\n                            </svg>\n                        </div>\n                        <h3 class=\"ppt-editable text-xl md:text-[22px] font-black text-slate-900 mb-3 break-keep leading-snug\">복잡 구역 파악 · 순찰 부담</h3>\n                        <p class=\"ppt-editable text-base text-slate-600 leading-relaxed break-keep\">넓고 복잡한 구역의 공간 파악 및 상시 순찰 부담이 크며, 사전 지도 부재로 인한 사각지대가 발생합니다.</p>\n                    </div>\n                </div>\n                <div class=\"ppt-extra-stack space-y-4\"></div>\n            </div>\n        </article><article class=\"ppt-slide bg-white border border-slate-200 rounded-3xl shadow-md p-6 md:p-10 flex flex-col transition-all\" data-layout=\"blank\">\n            <div class=\"flex items-center justify-between pb-4 mb-5 border-b border-slate-200\">\n                <div class=\"flex items-center gap-3 flex-1 min-w-0\">\n                    <span class=\"ppt-slide-badge px-3 py-1 rounded-full bg-deepBlue text-white text-xs font-extrabold tracking-wider flex-shrink-0\">SLIDE 03</span>\n                    <h2 class=\"ppt-editable text-xl md:text-2xl font-black text-slate-900 break-keep flex-1\">문제점 -&gt; 해결목표 압축표</h2>\n                </div>\n                \n            </div>\n            <div class=\"flex flex-col gap-6 flex-1\">\n                <div class=\"ppt-editable overflow-x-auto\">\n                    <table class=\"w-full border-collapse text-base text-slate-800 rounded-xl overflow-hidden\">\n                        <thead>\n                            <tr class=\"bg-slate-100 text-slate-900 font-bold\">\n                                <th class=\"border border-slate-300 px-4 py-3 text-left w-[16%]\">구분</th>\n                                <th class=\"border border-slate-300 px-4 py-3 text-left w-[28%]\">01. 유독 가스 누출 (<code class=\"font-mono bg-blue-50 text-deepBlue rounded px-1.5 py-0.5 text-sm\">Act 1</code>)</th>\n                                <th class=\"border border-slate-300 px-4 py-3 text-left w-[28%]\">02. 노후 설비 점검 (<code class=\"font-mono bg-blue-50 text-deepBlue rounded px-1.5 py-0.5 text-sm\">Act 2</code>)</th>\n                                <th class=\"border border-slate-300 px-4 py-3 text-left w-[28%]\">03. 복잡 구역 순찰 (<code class=\"font-mono bg-blue-50 text-deepBlue rounded px-1.5 py-0.5 text-sm\">Act 3</code>)</th>\n                            </tr>\n                        </thead>\n                        <tbody>\n                            <tr class=\"bg-white\">\n                                <td class=\"border border-slate-300 px-4 py-3 font-bold bg-slate-50\">현장 문제 (AS-IS)</td>\n                                <td class=\"border border-slate-300 px-4 py-3\">인력 초기 투입 시 질식·중독 위험</td>\n                                <td class=\"border border-slate-300 px-4 py-3\">디지털화 불가 · 수기 판독 오기입 및 누락</td>\n                                <td class=\"border border-slate-300 px-4 py-3\">사전 지도 부재 · 광활한 구역 사각지대</td>\n                            </tr>\n                            <tr class=\"bg-white\">\n                                <td class=\"border border-slate-300 px-4 py-3 font-bold bg-slate-50\">해결 목표 (TO-BE)</td>\n                                <td class=\"border border-slate-300 px-4 py-3\">감지 즉시 <b>1순위 선점 역추적</b> 및 3D 시각화</td>\n                                <td class=\"border border-slate-300 px-4 py-3\">오염된 계기판 정면 복원 · <b>자동 정기점검</b></td>\n                                <td class=\"border border-slate-300 px-4 py-3\">투입 즉시 <b>자율 SLAM 매핑</b> · 상시 순찰</td>\n                            </tr>\n                            <tr class=\"bg-white\">\n                                <td class=\"border border-slate-300 px-4 py-3 font-bold bg-slate-50\">핵심 KPI</td>\n                                <td class=\"border border-slate-300 px-4 py-3\">위험 구역 <b>인력 투입 0</b> / 안전 후진 <b>1.5m</b></td>\n                                <td class=\"border border-slate-300 px-4 py-3\">최대 <b>±55°</b> 인식 / <b>5분(300s)</b> 주기 복귀</td>\n                                <td class=\"border border-slate-300 px-4 py-3\">사전 지도 <b>Zero</b> / <b>GPR</b> 전 구역 커버</td>\n                            </tr>\n                        </tbody>\n                    </table>\n                </div>\n                <div class=\"bg-blue-50/80 border border-blue-200 rounded-2xl px-6 py-5\">\n                    <h3 class=\"ppt-editable text-lg md:text-xl font-black text-slate-900 break-keep leading-relaxed\"><span class=\"text-deepBlue\">최종 목표:</span> 사전 지도 없이 로봇 투입만으로 <span class=\"text-deepBlue\">상시 매핑·순찰 → 정기 계기판 판독 → 비상 가스 역추적</span>까지 단일 ROS 2 시스템으로 완전 무인화</h3>\n                </div>\n                <div class=\"ppt-extra-stack space-y-4\"></div>\n            </div>\n        </article>"}];
+    const IS_PAGINATED = false;
+    let currentIdx = 0;
+    let slideshowIndex = 0;
+
+    function wireLightbox() {
+        document.querySelectorAll("#pptSlideDeck img, main img").forEach(img => {
+            if (img.dataset.lbWired) return;
+            img.dataset.lbWired = "1";
+            img.style.cursor = "zoom-in";
+            img.addEventListener("click", () => {
+                if (!img.src) return;
+                const lb = document.getElementById("limoLightbox");
+                document.getElementById("limoLightboxImg").src = img.src;
+                lb.classList.remove("hidden");
+                lb.classList.add("flex");
+            });
+        });
+    }
+
+    function closeLightbox() {
+        const lb = document.getElementById("limoLightbox");
+        if (!lb) return;
+        lb.classList.add("hidden");
+        lb.classList.remove("flex");
+    }
+
+    function updatePaginationUI() {
+        if (!IS_PAGINATED) return;
+        document.querySelectorAll("[data-demo-page-btn]").forEach(btn => {
+            const idx = parseInt(btn.getAttribute("data-demo-page-btn"), 10);
+            if (idx === currentIdx) {
+                btn.classList.remove("bg-white", "text-gray-700", "border-gray-300", "hover:border-deepBlue", "hover:text-deepBlue");
+                btn.classList.add("bg-deepBlue", "text-white", "border-deepBlue", "shadow-lg", "scale-105");
+            } else {
+                btn.classList.remove("bg-deepBlue", "text-white", "border-deepBlue", "shadow-lg", "scale-105");
+                btn.classList.add("bg-white", "text-gray-700", "border-gray-300", "hover:border-deepBlue", "hover:text-deepBlue");
+            }
+        });
+        const prevBtn = document.getElementById("demoPrevPageBtn");
+        const nextBtn = document.getElementById("demoNextPageBtn");
+        if (prevBtn) prevBtn.disabled = (currentIdx <= 0);
+        if (nextBtn) nextBtn.disabled = (currentIdx >= PAGES.length - 1);
+    }
+
+    function renderCurrentPage() {
+        const p = PAGES[currentIdx];
+        if (!p) return;
+        const badgeEl = document.getElementById("demoPageBadge");
+        if (badgeEl && p.badge) badgeEl.textContent = p.badge;
+        const bcEl = document.getElementById("demoBreadcrumbCur");
+        if (bcEl && p.shortLabel) bcEl.textContent = p.shortLabel;
+        const titleEl = document.getElementById("pageTitleHeading");
+        if (titleEl && p.titleHtml) titleEl.innerHTML = p.titleHtml;
+        const subEl = document.getElementById("pageSubHeading");
+        if (subEl) {
+            subEl.innerHTML = p.subHtml || "";
+            subEl.classList.toggle("hidden", !(p.subHtml && p.subHtml.trim()));
+        }
+        const deck = document.getElementById("pptSlideDeck");
+        if (deck) {
+            deck.innerHTML = p.slidesHtml || "";
+            const slides = deck.querySelectorAll(":scope > .ppt-slide");
+            const cnt = document.getElementById("pptSlideCountBadge");
+            if (cnt) cnt.textContent = "총 " + slides.length + "장";
+        }
+        updatePaginationUI();
+        wireLightbox();
+    }
+
+    function switchPage(newIdx) {
+        if (!IS_PAGINATED || newIdx < 0 || newIdx >= PAGES.length || newIdx === currentIdx) return;
+        currentIdx = newIdx;
+        try { history.replaceState(null, "", "#page=" + (currentIdx + 1)); } catch (e) {}
+        renderCurrentPage();
+        const mainTop = document.querySelector("main");
+        if (mainTop) mainTop.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function renderSlideshow() {
+        const slides = Array.from(document.querySelectorAll("#pptSlideDeck > .ppt-slide"));
+        if (!slides.length) return;
+        slideshowIndex = Math.max(0, Math.min(slideshowIndex, slides.length - 1));
+        document.getElementById("pptShowCounter").textContent = (slideshowIndex + 1) + " / " + slides.length;
+        const stage = document.getElementById("pptShowStage");
+        const clone = slides[slideshowIndex].cloneNode(true);
+        clone.classList.add("w-full", "max-w-[1440px]");
+        stage.innerHTML = "";
+        stage.appendChild(clone);
+    }
+
+    function openSlideshow() {
+        slideshowIndex = 0;
+        renderSlideshow();
+        const ov = document.getElementById("pptSlideshowOverlay");
+        ov.classList.remove("hidden");
+        ov.classList.add("flex");
+        document.body.style.overflow = "hidden";
+    }
+
+    function closeSlideshow() {
+        const ov = document.getElementById("pptSlideshowOverlay");
+        if (!ov) return;
+        ov.classList.add("hidden");
+        ov.classList.remove("flex");
+        document.body.style.overflow = "";
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        if (IS_PAGINATED) {
+            const m = (location.hash || "").match(/page=(\d+)/);
+            if (m) {
+                const p = parseInt(m[1], 10) - 1;
+                if (p >= 0 && p < PAGES.length) currentIdx = p;
+            }
+            document.querySelectorAll("[data-demo-page-btn]").forEach(btn => {
+                btn.addEventListener("click", () => switchPage(parseInt(btn.getAttribute("data-demo-page-btn"), 10)));
+            });
+            const prevBtn = document.getElementById("demoPrevPageBtn");
+            const nextBtn = document.getElementById("demoNextPageBtn");
+            if (prevBtn) prevBtn.addEventListener("click", () => switchPage(currentIdx - 1));
+            if (nextBtn) nextBtn.addEventListener("click", () => switchPage(currentIdx + 1));
+            window.addEventListener("hashchange", () => {
+                const hm = (location.hash || "").match(/page=(\d+)/);
+                if (hm) {
+                    const np = parseInt(hm[1], 10) - 1;
+                    if (np >= 0 && np < PAGES.length && np !== currentIdx) switchPage(np);
+                }
+            });
+        }
+        renderCurrentPage();
+
+        const wideBtn = document.getElementById("pptToggleWideBtn");
+        if (wideBtn) {
+            wideBtn.addEventListener("click", () => {
+                const isWide = document.body.classList.toggle("limo-wide-mode");
+                wideBtn.innerHTML = isWide ? "<span>⤡</span><span>사이드바 다시 보기</span>" : "<span>↔</span><span>화면 가로 끝까지 넓히기</span>";
+            });
+        }
+
+        const lb = document.getElementById("limoLightbox");
+        if (lb) lb.addEventListener("click", e => { if (e.target === lb) closeLightbox(); });
+        const lbClose = document.getElementById("limoLightboxClose");
+        if (lbClose) lbClose.addEventListener("click", closeLightbox);
+
+        const showBtn = document.getElementById("pptStartSlideshowBtn");
+        if (showBtn) showBtn.addEventListener("click", openSlideshow);
+        const sClose = document.getElementById("pptShowClose");
+        if (sClose) sClose.addEventListener("click", closeSlideshow);
+        const sPrev = document.getElementById("pptShowPrev");
+        if (sPrev) sPrev.addEventListener("click", () => { slideshowIndex--; renderSlideshow(); });
+        const sNext = document.getElementById("pptShowNext");
+        if (sNext) sNext.addEventListener("click", () => { slideshowIndex++; renderSlideshow(); });
+
+        document.addEventListener("keydown", e => {
+            if (e.key === "Escape") { closeLightbox(); closeSlideshow(); }
+            const ov = document.getElementById("pptSlideshowOverlay");
+            if (ov && !ov.classList.contains("hidden")) {
+                if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); slideshowIndex++; renderSlideshow(); }
+                else if (e.key === "ArrowLeft") { e.preventDefault(); slideshowIndex--; renderSlideshow(); }
+            }
+        });
+    });
+})();
+</script>
+</body>
+</html>
