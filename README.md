@@ -61,4 +61,4 @@ ros2 run webots_ros2_limo mock_team_tester
 - **Vision & Scientific Computing**: OpenCV, NumPy, Open3D, 2D Gaussian Process, ICP / TSDF 3D Reconstruction
 - **Web & Streaming**: Python `ThreadingHTTPServer` (`:8080`), MJPEG / JSON, ROS 2 QoS (`depth=1`)
 
-https://kijh1125.github.io/Ready_for_Ros2/"발표자료 사이트"
+https://kijh1125.github.io/Ready_for_Ros2/  "발표자료 사이트"
