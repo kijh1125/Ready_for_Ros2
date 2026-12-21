@@ -4,7 +4,8 @@ ROS 2 및 Webots 시뮬레이션 환경에서 AgileX LIMO Pro 플랫폼을 활�
 
 > 본 저장소는 한국항공대학교 로봇프로그래밍 팀 프로젝트(`3조`, 원본 저장소: `YOONS417/Ready_for_Ros2`)의 협업 커밋 이력을 유지한 포트폴리오용 포크입니다.
 
-![3D Scan & RViz Result](webots_ros2_limo/depth_3d_scan/docs/real_result_rviz.jpg)
+<img width="4284" height="5712" alt="KakaoTalk_261216_183809_11" src="https://github.com/user-attachments/assets/dd758c52-f1ed-4f88-aa2f-4920738da5e5" />
+(webots_ros2_limo/depth_3d_scan/docs/real_result_rviz.jpg)
 
 ## Repository Structure
 
